@@ -26,6 +26,21 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 
 ## [Unreleased]
 
+## [2.8.0.6] - 2026/11/27 - Max Harris
+
+### Added
+
+- Ubuntu 26.04 ARM build in the cppagent deb package.
+
+### Changed
+
+- Brought to parity with cppagent [v2.8.0.6](https://github.com/mtconnect/cppagent/releases/tag/v2.8.0.6).
+- In the config file, a trailing `#` at the end of a line with no leading space is now part of the value instead of starting a comment.
+
+### Fixed
+
+- Localhost binding to IPv6 and IPv4 addresses.
+
 ## [2.8.0.5] - 2026/11/17 - Max Harris
 
 ### Added
