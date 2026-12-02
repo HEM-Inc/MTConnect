@@ -10,9 +10,11 @@ on:
     # Publish `2.1.2.3` tags as releases.
     # tags:
     #   - "*.*.*"
-  # pull_request:
-  #  branches:
-  #    - "main"
+  # Build without pushing on pull requests, so the required `docker` check runs before merge.
+  pull_request:
+    branches:
+      - develop
+      - dev
   # allows you to run this workflow manually from the actions tab
   # workflow_dispatch:
 
@@ -33,6 +35,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
       - name: Login to DockerHub
+        if: github.event_name == 'push'
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -66,6 +69,6 @@ jobs:
           platforms: ${{ steps.platforms.outputs.platforms }}
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect:experimental
-          push: true
+          push: ${{ github.event_name == 'push' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
