@@ -3,7 +3,7 @@ services:
   mtc_agent:
     container_name: mtc_agent
     hostname: mtc_agent
-    image: mtconnect/agent:latest
+    image: mtconnect/agent:2.8.0.6
     user: agent
     volumes:
       - "/etc/mtconnect/config/:/mtconnect/config/"

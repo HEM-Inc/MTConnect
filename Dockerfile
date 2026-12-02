@@ -2,7 +2,7 @@
 ### Latest Approved MTConnect Instute Agent Instance
 
 # ---- MTConnect Agent Instance ----
-FROM mtconnect/agent AS mtc_agent
+FROM mtconnect/agent:2.8.0.6 AS mtc_agent
 
 USER agent
 COPY --chown=agent:agent ./styles/ /mtconnect/data/styles
