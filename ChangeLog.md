@@ -26,7 +26,9 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 
 ## [Unreleased]
 
-## [2.8.0.6] - 2026/11/27 - Max Harris
+## [2.8.0.6] - 2026/12/03 - Max Harris
+
+Re-released on 2026/12/03 with the viewer fix below; first released 2026/11/27.
 
 ### Added
 
@@ -40,6 +42,8 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 ### Fixed
 
 - Localhost binding to IPv6 and IPv4 addresses.
+- Agent web viewer showed "Response is not well formed XML". cppagent 2.8.0.6 embeds the document in the page as base64; `styles/mtc-transport.js` now decodes it, matching upstream (#25).
+- `Dockerfile` and `docker-compose.yml` pin `mtconnect/agent:2.8.0.6` instead of the untagged image, so the build matches this version (#25).
 
 ## [2.8.0.5] - 2026/11/17 - Max Harris
 
