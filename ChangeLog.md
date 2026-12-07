@@ -26,6 +26,22 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 
 ## [Unreleased]
 
+## [2.8.0.7] - 2026/12/07 - Max Harris
+
+### Changed
+
+- Brought to parity with cppagent [v2.8.0.7](https://github.com/mtconnect/cppagent/releases/tag/v2.8.0.7).
+- `Dockerfile` and `docker-compose.yml` pin `mtconnect/agent:2.8.0.7`.
+
+### Fixed
+
+- MQTT broker related issues.
+
+### Security
+
+- WebSocket JSON nesting depth is now limited, so a deeply nested request can no longer exhaust the stack and crash the agent ([GHSA-vw7q-qc2r-cf92](https://github.com/mtconnect/cppagent/security/advisories/GHSA-vw7q-qc2r-cf92)).
+- A WebSocket close no longer crashes the agent ([GHSA-5qr8-cfvx-c7vx](https://github.com/mtconnect/cppagent/security/advisories/GHSA-5qr8-cfvx-c7vx)).
+
 ## [2.8.0.6] - 2026/12/03 - Max Harris
 
 Re-released on 2026/12/03 with the viewer fix below; first released 2026/11/27.
