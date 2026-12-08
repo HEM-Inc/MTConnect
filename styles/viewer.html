@@ -16,12 +16,13 @@
      limitations under the License.
 
   Derived from styles/viewer.html in the MTConnect C++ Agent (https://github.com/mtconnect/cppagent).
-  Changed for Smart Saw: doctype, title, logo and brand link, favicon, theme.css, and the help
+  Changed for Smart Saw: title, logo and brand link, favicon, theme.css, and the help
   dialog text.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Smart Saw Connect</title>
     <link rel="icon" href="/favicon.ico">
@@ -64,7 +65,7 @@
     </nav>
 
     <div class="container-fluid page-container">
-      <div id="main-container" class="table-responsive stickytable-container"></div>
+      <div id="main-container" class="stickytable-container"></div>
     </div>
 
     <footer class="mtc-footer">
