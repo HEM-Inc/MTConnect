@@ -2,6 +2,33 @@
 
 This repo packages the MTConnect Institute agent ([mtconnect/cppagent](https://github.com/mtconnect/cppagent), Docker image `mtconnect/agent`) with HEMsaw styles in `styles/`, and publishes it as `hemsaw/mtconnect`. There is no application code here: the work is almost always **updating to a new cppagent release**. Follow the procedure below exactly, so every update is done the same way.
 
+## Branches and other work
+
+- **`main`** is what is released: it pins the cppagent image of the last release, and its tip is the last `X.X.X.X` tag. Building `main` gives exactly what is on Docker Hub as `hemsaw/mtconnect:latest`.
+- **`develop`** is the next version. It can be ahead of `main` (for example, a cppagent bump pushed but not yet released). Check with `git log --oneline main..develop`.
+
+Run the update procedure below only when asked to update to a new cppagent version. For other work, stay on the branch the user is on and do not switch branches without asking.
+
+**New styles or viewer work:** branch off `develop` (as #24 and #25 were), merge back to `develop`, and it ships with the next release.
+
+**Fix to the released version** (something broken in what is deployed): if `develop` is ahead of `main`, start from `main` so the fix does not ship the unreleased bump.
+
+1. Branch off `main`, make the fix, and add it to the current version's ChangeLog entry with a "Re-released on YYYY/MM/DD" line (see 2.8.0.6).
+2. Merge it into `main`, then move the tag to re-release the same version (versions track cppagent, so there is no new number to use):
+   `git tag -f X.X.X.X && git push --force origin X.X.X.X`
+3. Merge `main` into `develop` so the next release keeps the fix: `git switch develop && git merge main`.
+
+Ask before steps 2 and 3: they publish to Docker Hub and rewrite a released tag.
+
+**Testing styles locally:** `docker-compose.yml` runs the upstream image and mounts `/etc/mtconnect/data/` from the host, so it never uses this repo's `styles/`. To try a styles change, either copy it in and restart:
+
+```bash
+sudo cp -r styles/. /etc/mtconnect/data/styles/
+docker compose restart mtc_agent
+```
+
+or build and run the `Dockerfile`, which copies `styles/` into the image. Local Docker may fail with a socket permission error; then the user has to run it, or push to `develop` and test the `experimental` image.
+
 ## Updating to a new cppagent version
 
 Versions are `X.X.X.X` and match cppagent's (upstream tags have a `v` prefix, ours do not). In the steps, `NEW` is the target version and `OLD` is the one currently pinned in `Dockerfile`.
