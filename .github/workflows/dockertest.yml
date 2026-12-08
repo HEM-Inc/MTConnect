@@ -10,7 +10,7 @@ on:
     # Publish `2.1.2.3` tags as releases.
     # tags:
     #   - "*.*.*"
-  # Build without pushing on pull requests, so the required `docker` check runs before merge.
+  # Build without pushing on pull requests. Direct pushes to develop are built and published by the push trigger above.
   pull_request:
     branches:
       - develop
