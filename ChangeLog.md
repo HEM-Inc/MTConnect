@@ -36,6 +36,7 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 ### Fixed
 
 - MQTT broker related issues.
+- `Dockerfile` `ENTRYPOINT` was a single string, so the image failed to start without an entrypoint override. It now runs `mtcagent run /mtconnect/config/agent.cfg`, the same as the upstream image and `docker-compose.yml`.
 
 ### Security
 

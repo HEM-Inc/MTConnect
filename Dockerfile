@@ -8,6 +8,6 @@ USER agent
 COPY --chown=agent:agent ./styles/ /mtconnect/data/styles
 
 VOLUME ["/mtconnect/config", "/mtconnect/log", "/mtconnect/data"]
-ENTRYPOINT ["/usr/bin/mtcagent run /etc/mtconnect/data/agent.cfg"]
+ENTRYPOINT ["/usr/bin/mtcagent", "run", "/mtconnect/config/agent.cfg"]
 
 ### EOF
