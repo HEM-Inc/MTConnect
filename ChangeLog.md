@@ -36,10 +36,14 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 ### Fixed
 
 - MQTT broker related issues.
+- Smart Saw viewer brought up to date with the upstream viewer: it fits the window, keeps keyboard focus across autorefresh, stays on Sample when fetching a path, works when browser storage is blocked, and the Raw dialog is readable with syntax coloring. `mtc-app.js`, `mtc-views.js`, `viewer.css` and `bootstrap.min.css` match upstream; `viewer.html` keeps the Smart Saw branding.
 - `Dockerfile` `ENTRYPOINT` was a single string, so the image failed to start without an entrypoint override. It now runs `mtcagent run /mtconnect/config/agent.cfg`, the same as the upstream image and `docker-compose.yml`.
 
 ### Security
 
+- Smart Saw viewer sets a content security policy (`default-src 'self'`), so the page only loads scripts, styles and images from the agent.
+- The XML button in the XSLT view (`styles/script.js` `showXml()`) wrote device data into a new tab as HTML, so a data value such as `</textarea><img onerror=...>` from an adapter or asset ran as script with the agent's access. It now shows the XML as plain text.
+- Release workflow (`dockerpublish.yml`) only publishes `X.X.X.X` tags on commits that are on `main`, and no longer pastes the tag name into a shell command. Both Docker workflows run with a read-only `GITHUB_TOKEN`.
 - WebSocket JSON nesting depth is now limited, so a deeply nested request can no longer exhaust the stack and crash the agent ([GHSA-vw7q-qc2r-cf92](https://github.com/mtconnect/cppagent/security/advisories/GHSA-vw7q-qc2r-cf92)).
 - A WebSocket close no longer crashes the agent ([GHSA-5qr8-cfvx-c7vx](https://github.com/mtconnect/cppagent/security/advisories/GHSA-5qr8-cfvx-c7vx)).
 
