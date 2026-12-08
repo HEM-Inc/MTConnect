@@ -18,6 +18,10 @@ on:
   # allows you to run this workflow manually from the actions tab
   # workflow_dispatch:
 
+# The job only reads the repo; publishing uses the Docker Hub token, not GITHUB_TOKEN.
+permissions:
+  contents: read
+
 env:
   app: mtconnect
   # Platform control flags - set to false to disable a platform

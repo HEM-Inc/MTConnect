@@ -6,14 +6,18 @@ on:
     # branches:
     # - "main"
 
-    # Publish `2.1.2.3` tags as releases.
+    # Publish `2.1.2.3` tags as releases. Digits only; the job also checks the tag is on main.
     tags:
-      - "*.*.*.*"
+      - "[0-9]+.[0-9]+.[0-9]+.[0-9]+"
   # pull_request:
   #  branches:
   #    - "main"
   # allows you to run this workflow manually from the actions tab
   # workflow_dispatch:
+
+# The job only reads the repo; publishing uses the Docker Hub token, not GITHUB_TOKEN.
+permissions:
+  contents: read
 
 env:
   app: mtconnect
@@ -27,6 +31,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Refuse anything but an X.X.X.X tag on a commit that is on main, before logging in.
+      # The tag name comes in through env, never pasted into the script.
+      - name: Check the tag is a release on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag '$TAG' is not a version like 2.8.0.7"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $TAG is not on main; merge develop into main before tagging"
+            exit 1
+          fi
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
       - name: Set up Docker Buildx
@@ -37,9 +57,11 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: create version
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          echo "VERSION=$(echo ${{ github.ref_name }})" >> $GITHUB_ENV
-          echo "MAJOR_VERSION=$(echo ${{ github.ref_name }} | sed -E 's/^([0-9]+)\.([0-9]+)\..+/\1.\2/')" >> $GITHUB_ENV
+          echo "VERSION=$TAG" >> "$GITHUB_ENV"
+          echo "MAJOR_VERSION=$(printf '%s' "$TAG" | sed -E 's/^([0-9]+)\.([0-9]+)\..+/\1.\2/')" >> "$GITHUB_ENV"
       - name: Determine platforms to build
         id: platforms
         run: |

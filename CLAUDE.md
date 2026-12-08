@@ -105,7 +105,7 @@ git push origin NEW
 gh run list -L 2                                # Docker Publish should succeed
 ```
 
-Pushing the tag runs `Docker Publish` (`.github/workflows/dockerpublish.yml`, triggered by `*.*.*.*` tags), which publishes `hemsaw/mtconnect:latest`, `:NEW` and `:X.X`. Then `git switch develop`.
+The tag must be on a commit that is on `main`: the workflow refuses any other tag before it logs in to Docker Hub. Pushing the tag runs `Docker Publish` (`.github/workflows/dockerpublish.yml`, triggered by `*.*.*.*` tags), which publishes `hemsaw/mtconnect:latest`, `:NEW` and `:X.X`. Then `git switch develop`.
 
 ## Rules
 
