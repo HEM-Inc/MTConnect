@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # release_tags.sh needs every release tag
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
       - name: Set up Docker Buildx
@@ -36,10 +38,19 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: create version
+      - name: Image tags
+        id: tags
+        env:
+          REPO: ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect
         run: |
-          echo "VERSION=$(echo ${{ github.ref_name }})" >> $GITHUB_ENV
-          echo "MAJOR_VERSION=$(echo ${{ github.ref_name }} | sed -E 's/^([0-9]+)\.([0-9]+)\..+/\1.\2/')" >> $GITHUB_ENV
+          # W.X.Y.Z, plus W.X and latest where this is the highest release
+          tags=$(git tag -l | .github/scripts/release_tags.sh "${GITHUB_REF_NAME}")
+          echo "$tags"
+          {
+            echo "tags<<EOF"
+            for t in $tags; do echo "$REPO:$t"; done
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
       - name: Determine platforms to build
         id: platforms
         run: |
@@ -67,10 +78,7 @@ jobs:
         with:
           context: .
           platforms: ${{ steps.platforms.outputs.platforms }}
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect:${{ env.VERSION }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect:${{ env.MAJOR_VERSION }}
+          tags: ${{ steps.tags.outputs.tags }}
           push: true
           cache-from: type=gha
           cache-to: type=gha,mode=max

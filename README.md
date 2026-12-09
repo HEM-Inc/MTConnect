@@ -195,10 +195,17 @@ This project uses automated GitHub Actions workflows to build and publish Docker
 
 ### Image Tags
 
-- **`hemsaw/mtconnect:latest`** - Latest stable release
+- **`hemsaw/mtconnect:W.X.Y.Z`** - Specific version releases (e.g., `2.8.0.6`)
+- **`hemsaw/mtconnect:W.X`** - Highest release in that minor (e.g., `2.8`)
+- **`hemsaw/mtconnect:latest`** - Highest release overall
 - **`hemsaw/mtconnect:experimental`** - Development builds from `develop` branch
-- **`hemsaw/mtconnect:X.X.X.X`** - Specific version releases (e.g., `2.6.0.3`)
-- **`hemsaw/mtconnect:X.X`** - Major.minor version (e.g., `2.6`)
+
+A release moves `W.X` and `latest` only when it is the highest release in that minor or
+overall (`.github/scripts/release_tags.sh`). A hotfix to an older minor (`2.7.0.14` after
+`2.8.0.6`) moves only `2.7`, and a pre-release such as `2.9.0.0-rc.1` gets only its own
+tag, so neither rolls back a saw that follows `2.8` or `latest` through Watchtower. There
+is no major (`2`) tag: the minor follows upstream cppagent, whose minor releases can need
+`agent.cfg` changes, so saws pin `W.X`.
 
 ### Deployment Workflows
 
@@ -223,14 +230,12 @@ Create and push a version tag to trigger a production release:
 ```bash
 # Create and push a version tag
 git checkout main
-git tag 2.6.0.4
-git push origin 2.6.0.4
+git tag 2.8.0.7
+git push origin 2.8.0.7
 ```
 
-This creates:
-- `hemsaw/mtconnect:latest`
-- `hemsaw/mtconnect:2.6.0.4`
-- `hemsaw/mtconnect:2.6`
+This creates `hemsaw/mtconnect:2.8.0.7`, and `2.8` and `latest` when 2.8.0.7 is the
+highest release in each.
 
 ### Manual Docker Hub Push
 
