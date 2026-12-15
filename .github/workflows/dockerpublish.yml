@@ -32,7 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # release_tags.sh needs every release tag; the main check needs origin/main
       # Refuse anything but an X.X.X.X tag on a commit that is on main, before logging in.
       # The tag name comes in through env, never pasted into the script.
       - name: Check the tag is a release on main
@@ -56,12 +56,19 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: create version
+      - name: Image tags
+        id: tags
         env:
-          TAG: ${{ github.ref_name }}
+          REPO: ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect
         run: |
-          echo "VERSION=$TAG" >> "$GITHUB_ENV"
-          echo "MAJOR_VERSION=$(printf '%s' "$TAG" | sed -E 's/^([0-9]+)\.([0-9]+)\..+/\1.\2/')" >> "$GITHUB_ENV"
+          # W.X.Y.Z, plus W.X and latest where this is the highest release
+          tags=$(git tag -l | .github/scripts/release_tags.sh "${GITHUB_REF_NAME}")
+          echo "$tags"
+          {
+            echo "tags<<EOF"
+            for t in $tags; do echo "$REPO:$t"; done
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
       - name: Determine platforms to build
         id: platforms
         run: |
@@ -89,10 +96,7 @@ jobs:
         with:
           context: .
           platforms: ${{ steps.platforms.outputs.platforms }}
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect:${{ env.VERSION }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/mtconnect:${{ env.MAJOR_VERSION }}
+          tags: ${{ steps.tags.outputs.tags }}
           push: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
