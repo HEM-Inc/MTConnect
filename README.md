@@ -168,7 +168,7 @@ This project uses automated GitHub Actions workflows to build and publish Docker
 - **`hemsaw/mtconnect:W.X.Y.Z`** - Specific version releases (e.g., `2.8.0.6`)
 - **`hemsaw/mtconnect:W.X`** - Highest release in that minor (e.g., `2.8`)
 - **`hemsaw/mtconnect:latest`** - Highest release overall
-- **`hemsaw/mtconnect:experimental`** - Development builds from `develop` branch
+- **`hemsaw/mtconnect:experimental`** - Development builds from `dev` branch
 
 A release moves `W.X` and `latest` only when it is the highest release in that minor or
 overall (`.github/scripts/release_tags.sh`). A hotfix to an older minor (`2.7.0.14` after
@@ -181,14 +181,14 @@ is no major (`2`) tag: the minor follows upstream cppagent, whose minor releases
 
 #### 1. Experimental Builds (Development)
 
-Pushes to the `develop` or `dev` branches automatically trigger experimental builds:
+Pushes to the `dev` branch automatically trigger experimental builds:
 
 ```bash
-# Push changes to develop branch
-git checkout develop
+# Push changes to dev branch
+git checkout dev
 git add .
 git commit -m "Add new feature"
-git push origin develop
+git push origin dev
 ```
 
 This creates: `hemsaw/mtconnect:experimental`

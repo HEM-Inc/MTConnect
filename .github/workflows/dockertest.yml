@@ -4,16 +4,14 @@ on:
   push:
     # Publish `main` as Docker `latest` image.
     branches:
-      - develop
       - dev
 
     # Publish `2.1.2.3` tags as releases.
     # tags:
     #   - "*.*.*"
-  # Build without pushing on pull requests. Direct pushes to develop are built and published by the push trigger above.
+  # Build without pushing on pull requests. Direct pushes to dev are built and published by the push trigger above.
   pull_request:
     branches:
-      - develop
       - dev
   # allows you to run this workflow manually from the actions tab
   # workflow_dispatch:

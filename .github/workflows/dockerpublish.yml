@@ -44,7 +44,7 @@ jobs:
             exit 1
           fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::Tag $TAG is not on main; merge develop into main before tagging"
+            echo "::error::Tag $TAG is not on main; merge dev into main before tagging"
             exit 1
           fi
       - name: Set up QEMU
