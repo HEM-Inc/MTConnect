@@ -31,10 +31,9 @@ The agent can publish to or read from an MQTT broker, but no broker is bundled i
 
 ## Quick Start
 
-1. Use the `docker-compose.yml` in this repository (or create one like it):
+1. Add the agent service to your `docker-compose.yml`. This is how SmartSaw runs it (MTConnect-SmartSaw `docker-compose.yml`):
 
 ```yml
-version: '3.5'
 services:
   mtc_agent:
     container_name: mtc_agent
@@ -42,16 +41,27 @@ services:
     # Follows the newest 2.8.x release; change only for a new minor (2.9)
     image: hemsaw/mtconnect:2.8
     user: agent
-    volumes:
-      - "/etc/mtconnect/config/:/mtconnect/config/"
-      - "/etc/mtconnect/data/:/mtconnect/data/"
-      - "/etc/mtconnect/log/:/mtconnect/log/"
-    ports:
-      - 5000:5000/tcp
     entrypoint: "/usr/bin/mtcagent run /mtconnect/config/agent.cfg"
     working_dir: "/home/agent"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    volumes:
+      - "/etc/mtconnect/config/:/mtconnect/config/"
+      - "/etc/mtconnect/data/ruby/:/mtconnect/data/ruby/"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - 5000:5000/tcp
     restart: unless-stopped
 ```
+
+   Mount only `data/ruby`, not all of `/mtconnect/data`: the image keeps the Smart Saw viewer
+   styles in `/mtconnect/data/styles`, and a mount over `/mtconnect/data` hides them. The
+   `docker-compose.yml` in this repository runs the upstream `mtconnect/agent` image for
+   testing, without those styles.
 
 2. Put your `agent.cfg` and `Devices.xml` in `/etc/mtconnect/config/` on the host.
 
