@@ -116,8 +116,7 @@ const XML = {
     let tabs = pretty
       ? Array(level + 1)
           .fill('')
-          // .join('\t')
-          .join('&nbsp;&nbsp;')
+          .join('  ')
       : ''
 
     let newLine = pretty ? '\n' : ''
@@ -172,16 +171,18 @@ async function showXml() {
   // convert Document object to an xml string with indentation etc
   const str = XML.prettify(doc)
 
-  // open a new tab and write xml string to it in a textarea
+  // open a new tab and show the xml string in a textarea. The string holds device data, so it
+  // is set as the textarea's value (plain text), never written as HTML: a value such as
+  // "</textarea><script>" must stay text, not run in the agent's origin.
   var tab = window.open('about:blank', '_blank')
-  tab.document.write('<body style="margin:0">')
-  tab.document.write(
-    '<textarea style="width:100%; height:100%; white-space:nowrap;">'
-  )
-  tab.document.write(str)
-  tab.document.write('</textarea>')
-  tab.document.write('</body>')
-  tab.document.close()
+  if (!tab) return
+  var body = tab.document.body || tab.document.documentElement.appendChild(tab.document.createElement('body'))
+  body.style.margin = '0'
+  var textarea = tab.document.createElement('textarea')
+  textarea.style.cssText = 'width:100%; height:100vh; white-space:pre; box-sizing:border-box;'
+  textarea.readOnly = true
+  textarea.value = str
+  body.appendChild(textarea)
 
   //. eventually could toggle xml vs html views in container area
   // container.innerHTML = str

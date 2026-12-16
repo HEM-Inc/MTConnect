@@ -28,7 +28,30 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 
 ### Changed
 
+- README: the Quick Start is the single `mtc_agent` service (no bundled Mosquitto) on `hemsaw/mtconnect:2.8`, which follows the newest 2.8.x release, and the release steps use `W.X.Y.Z` placeholders, so the README changes only for a new minor.
+
 - `2.8` and `latest` move only when the release is the highest in that minor or overall (`.github/scripts/release_tags.sh`, the same rule as the adapter). A hotfix to an older minor such as `2.7.0.14` no longer takes `latest` and the fleet back to 2.7, and a pre-release tag such as `2.9.0.0-rc.1` now gets only its own tag instead of `latest` and `2.9`.
+
+## [2.8.0.7] - 2026/12/07 - Max Harris
+
+### Changed
+
+- Brought to parity with cppagent [v2.8.0.7](https://github.com/mtconnect/cppagent/releases/tag/v2.8.0.7).
+- `Dockerfile` and `docker-compose.yml` pin `mtconnect/agent:2.8.0.7`.
+
+### Fixed
+
+- MQTT broker related issues.
+- Smart Saw viewer brought up to date with the upstream viewer: it fits the window, keeps keyboard focus across autorefresh, stays on Sample when fetching a path, works when browser storage is blocked, and the Raw dialog is readable with syntax coloring. `mtc-app.js`, `mtc-views.js`, `viewer.css` and `bootstrap.min.css` match upstream; `viewer.html` keeps the Smart Saw branding.
+- `Dockerfile` `ENTRYPOINT` was a single string, so the image failed to start without an entrypoint override. It now runs `mtcagent run /mtconnect/config/agent.cfg`, the same as the upstream image and `docker-compose.yml`.
+
+### Security
+
+- Smart Saw viewer sets a content security policy (`default-src 'self'`), so the page only loads scripts, styles and images from the agent.
+- The XML button in the XSLT view (`styles/script.js` `showXml()`) wrote device data into a new tab as HTML, so a data value such as `</textarea><img onerror=...>` from an adapter or asset ran as script with the agent's access. It now shows the XML as plain text.
+- Release workflow (`dockerpublish.yml`) only publishes `X.X.X.X` tags on commits that are on `main`, and no longer pastes the tag name into a shell command. Both Docker workflows run with a read-only `GITHUB_TOKEN`.
+- WebSocket JSON nesting depth is now limited, so a deeply nested request can no longer exhaust the stack and crash the agent ([GHSA-vw7q-qc2r-cf92](https://github.com/mtconnect/cppagent/security/advisories/GHSA-vw7q-qc2r-cf92)).
+- A WebSocket close no longer crashes the agent ([GHSA-5qr8-cfvx-c7vx](https://github.com/mtconnect/cppagent/security/advisories/GHSA-5qr8-cfvx-c7vx)).
 
 ## [2.8.0.6] - 2026/12/03 - Max Harris
 
