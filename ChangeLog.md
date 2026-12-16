@@ -28,6 +28,8 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 
 ### Changed
 
+- README: the Quick Start is the single `mtc_agent` service (no bundled Mosquitto) on `hemsaw/mtconnect:2.8`, which follows the newest 2.8.x release, and the release steps use `W.X.Y.Z` placeholders, so the README changes only for a new minor.
+
 - `2.8` and `latest` move only when the release is the highest in that minor or overall (`.github/scripts/release_tags.sh`, the same rule as the adapter). A hotfix to an older minor such as `2.7.0.14` no longer takes `latest` and the fleet back to 2.7, and a pre-release tag such as `2.9.0.0-rc.1` now gets only its own tag instead of `latest` and `2.9`.
 
 ## [2.8.0.7] - 2026/12/07 - Max Harris

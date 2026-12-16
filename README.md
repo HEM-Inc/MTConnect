@@ -23,14 +23,15 @@ This project packages the official [MTConnect Institute C++ Agent](https://githu
 
 ## Architecture
 
-The system consists of two main services:
+The system is a single service:
 
 1. **MTConnect Agent** (`mtc_agent`): Core agent that collects and serves manufacturing data
-2. **MQTT Broker** (`mosquitto`): Message broker for real-time data distribution
+
+The agent can publish to or read from an MQTT broker, but no broker is bundled in this repository's compose file. Point the agent at an existing broker in `agent.cfg` if you need MQTT.
 
 ## Quick Start
 
-1. Create a `docker-compose.yml` file:
+1. Use the `docker-compose.yml` in this repository (or create one like it):
 
 ```yml
 version: '3.5'
@@ -38,54 +39,23 @@ services:
   mtc_agent:
     container_name: mtc_agent
     hostname: mtc_agent
-    image: hemsaw/mtconnect:latest
+    # Follows the newest 2.8.x release; change only for a new minor (2.9)
+    image: hemsaw/mtconnect:2.8
     user: agent
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
     volumes:
       - "/etc/mtconnect/config/:/mtconnect/config/"
-      - "/etc/mtconnect/data/ruby/:/mtconnect/data/ruby/"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+      - "/etc/mtconnect/data/:/mtconnect/data/"
+      - "/etc/mtconnect/log/:/mtconnect/log/"
     ports:
       - 5000:5000/tcp
     entrypoint: "/usr/bin/mtcagent run /mtconnect/config/agent.cfg"
     working_dir: "/home/agent"
     restart: unless-stopped
-    depends_on:
-      - mosquitto
-
-  mosquitto:
-    container_name: mosquitto
-    hostname: mosquitto
-    image: hemsaw/mosquitto:latest
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
-    volumes:
-      - "/etc/mqtt/config/mosquitto.conf:/mosquitto/config/mosquitto.conf"
-      - "/etc/mqtt/data/passwd:/mosquitto/data/passwd"
-      - "/etc/mqtt/data/acl:/mosquitto/data/acl"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-    ports:
-      - 1883:1883/tcp
-      - 9001:9001/tcp
-    restart: unless-stopped
 ```
 
-2. Set proper permissions for MQTT security files:
-```bash
-chmod 0700 ./mqtt/data/passwd
-chmod 0700 ./mqtt/data/acl
-```
+2. Put your `agent.cfg` and `Devices.xml` in `/etc/mtconnect/config/` on the host.
 
-3. Start the services:
+3. Start the service:
 ```bash
 docker-compose up --remove-orphans -d
 ```
@@ -230,11 +200,11 @@ Create and push a version tag to trigger a production release:
 ```bash
 # Create and push a version tag
 git checkout main
-git tag 2.8.0.7
-git push origin 2.8.0.7
+git tag W.X.Y.Z          # the cppagent version in the Dockerfile, e.g. 2.8.0.7
+git push origin W.X.Y.Z
 ```
 
-This creates `hemsaw/mtconnect:2.8.0.7`, and `2.8` and `latest` when 2.8.0.7 is the
+This creates `hemsaw/mtconnect:W.X.Y.Z`, and `W.X` and `latest` when it is the
 highest release in each.
 
 ### Manual Docker Hub Push
