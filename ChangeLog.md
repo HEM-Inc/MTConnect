@@ -26,6 +26,26 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 
 ## [Unreleased]
 
+## [2.8.0.8] - 2026/12/25 - Max Harris
+
+### Added
+
+- Offline data downloads: `/current/mep` and `/sample/mep` (also per device, such as `/{device}/current/mep`) return an MTConnect Exchange Package, a ZIP with the Probe and Streams XML, a manifest and SHA-256 hashes. Select data with `at`, `from`/`to` and `path`, and add `includeAssets=true` for assets. The agent builds the ZIP in memory, so limit the range on large buffers.
+- The upstream image includes a list of its software components (CycloneDX SBOM) at `/usr/share/mtconnect/agent.cdx.json`.
+
+### Changed
+
+- Brought to parity with cppagent [v2.8.0.8](https://github.com/mtconnect/cppagent/releases/tag/v2.8.0.8).
+- `Dockerfile` and `docker-compose.yml` pin `mtconnect/agent:2.8.0.8`.
+- MQTT sinks and adapters use a new library (`async_mqtt` in place of the unsupported `mqtt_cpp`). No configuration options changed. Outbound MQTT connections use MQTT 3.1.1.
+- Base image moves from Alpine 3.23 to 3.24, and Boost from 1.88.0 to 1.91.0.
+
+### Fixed
+
+- Adapter data with a timestamp but no values no longer crashes the agent.
+- Requests for an earlier state (`at`) could return the wrong state once the oldest data had rolled out of the buffer.
+- Plugins are unloaded last at shutdown, which prevents a possible crash on exit.
+
 ## [2.8.0.7] - 2026/12/15 - Max Harris
 
 ### Changed

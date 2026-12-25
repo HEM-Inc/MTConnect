@@ -40,7 +40,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if ! printf '%s' "$TAG" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::Tag '$TAG' is not a version like 2.8.0.7"
+            echo "::error::Tag '$TAG' is not a W.X.Y.Z version"
             exit 1
           fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then

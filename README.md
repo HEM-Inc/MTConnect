@@ -210,7 +210,7 @@ Create and push a version tag to trigger a production release:
 ```bash
 # Create and push a version tag
 git checkout main
-git tag W.X.Y.Z          # the cppagent version in the Dockerfile, e.g. 2.8.0.7
+git tag W.X.Y.Z          # the cppagent version in the Dockerfile
 git push origin W.X.Y.Z
 ```
 
