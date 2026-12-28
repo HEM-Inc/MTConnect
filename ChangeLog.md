@@ -26,6 +26,22 @@ For build level release notes see https://github.com/mtconnect/cppagent/
 
 ## [Unreleased]
 
+## [2.8.0.9] - 2026/12/28 - Max Harris
+
+Replaces 2.8.0.8, which cppagent withdrew because its MQTT support could crash the agent or stop publishing while the agent kept running. Upgrade any agent on 2.8.0.8.
+
+### Changed
+
+- Brought to parity with cppagent [v2.8.0.9](https://github.com/mtconnect/cppagent/releases/tag/v2.8.0.9).
+- `Dockerfile` and `docker-compose.yml` pin `mtconnect/agent:2.8.0.9`.
+- Base image moves from Alpine 3.24 to 3.25.
+
+### Fixed
+
+- MQTT sinks and adapters no longer crash the agent or silently stop publishing (introduced in 2.8.0.8). Each outbound MQTT connection now runs on its own thread.
+- An agent using MQTT no longer hangs when it reloads `agent.cfg`. The MQTT sink could delay the restart by up to 10 minutes, and the MQTT adapters could block it completely.
+- Ruby transforms keep working after `agent.cfg` is reloaded. Before, they could fail or crash the agent.
+
 ## [2.8.0.8] - 2026/12/25 - Max Harris
 
 ### Added
